@@ -41,7 +41,7 @@ export function AccessForm() {
         <input name="website" tabIndex={-1} autoComplete="off" />
       </div>
       <button type="submit" disabled={status === 'sending'} className="h-[52px] rounded-lg bg-accent font-semibold text-accent-ink disabled:opacity-60">Request access</button>
-      <p className="text-sm text-muted">Your email is only used to answer this request.</p>
+      <p className="text-sm text-muted">Your email is only used to answer this request and is deleted after 3 years.</p>
       <p role="status" className="min-h-6 text-[15px] text-accent">{status in MESSAGES ? MESSAGES[status as keyof typeof MESSAGES] : ''}</p>
     </form>
   );

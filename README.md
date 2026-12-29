@@ -39,6 +39,22 @@ ssh -i ~/.ssh/scaleway root@IP 'node /srv/12h23-site/server/list.mjs /srv/12h23-
 
 Revenir au commit voulu et relancer `deploy/push.sh`.
 
-## À décider
+## Conservation des adresses
 
-Durée de conservation des adresses et sauvegarde de `data/access.db` : rien d'automatique pour l'instant.
+Supprimées 3 ans après la dernière demande (repère CNIL pour les prospects), dans la base et dans les copies.
+Le texte affiché sous le formulaire le dit : changer la durée demande de changer les deux.
+
+## Sauvegarde
+
+Chaque nuit à 03 h 15 (`12h23-site-backup.timer`), dans `/srv/12h23-site/data/backups` : les 7 derniers jours, puis la
+première copie de chaque mois jusqu'à 6 mois (il faut les mois intermédiaires pour avoir toujours une copie d'environ
+1, 3 et 6 mois). Les copies sont sur le même serveur : elles ne protègent pas de sa perte.
+
+Restaurer :
+
+```bash
+systemctl stop 12h23-site
+cp /srv/12h23-site/data/backups/access-AAAA-MM-JJ.db /srv/12h23-site/data/access.db
+chown site12h23: /srv/12h23-site/data/access.db
+systemctl start 12h23-site
+```

@@ -3,6 +3,8 @@ import { DatabaseSync } from 'node:sqlite';
 
 const AXES = ['harness', 'context', 'evals'];
 const HOUR = 3_600_000;
+// Repère CNIL pour les prospects : 3 ans après le dernier contact venant de la personne.
+export const RETENTION_YEARS = 3;
 
 export function parseRequest(input) {
   const data = input && typeof input === 'object' ? input : {};
@@ -16,12 +18,21 @@ export function parseRequest(input) {
 
 export function openStore(path) {
   const db = new DatabaseSync(path);
+  db.exec('PRAGMA busy_timeout = 5000'); // le service et la sauvegarde partagent la base
+  db.exec('PRAGMA secure_delete = ON'); // une adresse effacée ne reste pas dans le fichier
   db.exec('CREATE TABLE IF NOT EXISTS requests (email TEXT PRIMARY KEY, axis TEXT, created_at TEXT NOT NULL)');
   const insert = db.prepare(
-    'INSERT INTO requests (email, axis, created_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET axis = excluded.axis',
+    'INSERT INTO requests (email, axis, created_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET axis = excluded.axis, created_at = excluded.created_at',
   );
   return {
-    save: (email, axis) => void insert.run(email, axis, new Date().toISOString()),
+    save: (email, axis, now = new Date()) => void insert.run(email, axis, now.toISOString()),
+    purge(now = new Date()) {
+      const limit = new Date(now);
+      limit.setUTCFullYear(limit.getUTCFullYear() - RETENTION_YEARS);
+      db.prepare('DELETE FROM requests WHERE created_at < ?').run(limit.toISOString());
+    },
+    copyTo: (file) => void db.prepare('VACUUM INTO ?').run(file),
+    close: () => db.close(),
     list: () => db.prepare('SELECT email, axis, created_at FROM requests ORDER BY created_at').all(),
   };
 }
