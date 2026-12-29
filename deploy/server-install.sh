@@ -25,11 +25,16 @@ chmod 755 "$APP"
 install -d -o site12h23 -g site12h23 -m 700 "$APP/data"
 
 install -m 644 "$NEW/deploy/12h23-site.service" /etc/systemd/system/12h23-site.service
+install -m 644 "$NEW/deploy/12h23-site-backup.service" "$NEW/deploy/12h23-site-backup.timer" /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable -q 12h23-site
 systemctl restart 12h23-site
 sleep 2
 systemctl is-active -q 12h23-site || { journalctl -u 12h23-site -n 20 --no-pager >&2; exit 1; }
+
+# Sauvegarde : chaque nuit, et une première fois tout de suite pour vérifier qu'elle marche.
+systemctl enable -q --now 12h23-site-backup.timer
+systemctl start 12h23-site-backup.service || { journalctl -u 12h23-site-backup -n 20 --no-pager >&2; exit 1; }
 
 # Un fichier refusé par Caddy ne remplace pas le précédent : les autres sites du serveur en dépendent.
 CONF=/etc/caddy/sites/12h23-site.caddy

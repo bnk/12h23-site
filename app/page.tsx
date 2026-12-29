@@ -26,7 +26,10 @@ export default function Page() {
           <AccessForm />
         </section>
       </main>
-      <footer className="border-t border-line/70 pt-8 pb-12 text-[15px] text-muted">12h23</footer>
+      <footer className="flex justify-between gap-4 border-t border-line/70 pt-8 pb-12 text-[15px] text-muted">
+        <span>12h23</span>
+        <a href="mailto:hello@12h23.com" className="hover:text-accent">hello@12h23.com</a>
+      </footer>
     </div>
   );
 }

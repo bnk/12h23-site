@@ -1,0 +1,18 @@
+[Unit]
+Description=12h23.com : sauvegarde des demandes d'acces
+
+[Service]
+Type=oneshot
+User=site12h23
+WorkingDirectory=/srv/12h23-site
+Environment=DB_PATH=/srv/12h23-site/data/access.db
+ExecStart=/usr/local/bin/node server/backup.mjs
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+PrivateNetwork=true
+ReadWritePaths=/srv/12h23-site/data
+CapabilityBoundingSet=

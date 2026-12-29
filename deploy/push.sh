@@ -17,7 +17,7 @@ git archive HEAD | tar -x -C "$work"
 
 mkdir -p "$work/envoi/server"
 cp -R "$work/out" "$work/envoi/public"
-cp "$work"/server/{index,access,list}.mjs "$work/envoi/server/"
+cp "$work"/server/{index,access,list,backup}.mjs "$work/envoi/server/"
 cp -R "$work/deploy" "$work/envoi/deploy"
 
 # COPYFILE_DISABLE : pas de fichiers ._ de macOS dans l'archive.
